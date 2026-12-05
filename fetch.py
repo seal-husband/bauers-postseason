@@ -1,0 +1,15 @@
+import pandas as pd
+from pybaseball import playerid_lookup, statcast_batter
+ids = playerid_lookup('bauers', 'jake')
+print(ids[['name_first','name_last','key_mlbam','mlb_played_first','mlb_played_last']])
+pid = int(ids['key_mlbam'].iloc[0])
+df = statcast_batter('2026-09-25', '2026-11-02', player_id=pid)
+print('all rows', len(df), df['game_type'].value_counts().to_dict())
+ps = df[df['game_type'].isin(['F','D','L','W'])].copy()
+ps = ps.sort_values(['game_date','game_pk','at_bat_number','pitch_number'])
+ps.to_csv('bauers_postseason_2026.csv', index=False)
+ps.to_parquet('bauers_postseason_2026.parquet', index=False)
+print('postseason pitches', len(ps), 'PA', ps.groupby(['game_pk','at_bat_number']).ngroups)
+g = ps.groupby(['game_type','game_date','home_team','away_team']).agg(pitches=('pitch_type','size'), PA=('events', lambda s: s.notna().sum()))
+print(g.to_string())
+print(ps['events'].value_counts().to_string())

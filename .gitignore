@@ -1,0 +1,13 @@
+# Statcast data: MLB Advanced Media's, personal non-commercial use only -- not redistributed
+*.parquet
+rs_daily/
+# Savant leaderboards and result tables built from Statcast (regenerate with the scripts)
+*.csv
+bycount/
+*.log
+
+# article draft (not part of this repository)
+article/
+
+__pycache__/
+*.pyc
