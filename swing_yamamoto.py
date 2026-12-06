@@ -1,8 +1,11 @@
-import pandas as pd, numpy as np
-from pybaseball import statcast_batter
+import os, pandas as pd, numpy as np
 pd.set_option('display.width', 250)
-rs = statcast_batter('2026-03-20', '2026-09-28', player_id=641343)
-rs = rs[rs.game_type == 'R']; rs.to_parquet('bauers_rs2026.parquet', index=False)
+if os.path.exists('bauers_rs2026.parquet'):    # from_statcast_data.py, or an earlier run of this script
+    rs = pd.read_parquet('bauers_rs2026.parquet')
+else:
+    from pybaseball import statcast_batter
+    rs = statcast_batter('2026-03-20', '2026-09-28', player_id=641343)
+    rs = rs[rs.game_type == 'R']; rs.to_parquet('bauers_rs2026.parquet', index=False)
 ps = pd.read_parquet('bauers_postseason_2026.parquet')
 SW = ['foul','foul_tip','swinging_strike','swinging_strike_blocked','hit_into_play','foul_bunt','missed_bunt']
 cols = ['bat_speed','swing_length','attack_angle','attack_direction','swing_path_tilt','intercept_ball_minus_batter_pos_x_inches','intercept_ball_minus_batter_pos_y_inches']
