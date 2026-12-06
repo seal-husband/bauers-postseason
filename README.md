@@ -21,19 +21,26 @@
 
 ## 実行方法
 
-Python 3（pandas、numpy、scipy、pybaseball、pyarrow）。すべてリポジトリ直下で実行する。データは取得スクリプトが直下に保存する（リポジトリには含めていない）。
+Python 3（pandas、numpy、scipy、pybaseball、pyarrow 20 以上）。すべてリポジトリ直下で実行する。データは取得スクリプトが直下に保存する（リポジトリには含めていない）。
 
 1. データの取得
-   - `fetch.py`：Bauers のポストシーズン全球 → `bauers_postseason_2026.*`
-   - `fetch_all_ps.py`：ポストシーズン全試合 → `all_postseason_2026.parquet`
-   - `fetch_rs_all.py`：レギュラーシーズン全試合を 1 日ずつ → `rs_daily/`（数十分かかる）
-   - `fetch_savant.py`：Savant のバットトラッキング・リーダーボード（全体とカウント別）
+   - **statcast-data がある場合（おすすめ）**：`from_statcast_data.py` が、手元の statcast-data（シーズンごとの全投球）から
+     `bauers_postseason_2026.parquet`・`all_postseason_2026.parquet`・`rs_daily/`・`bauers_rs2026.parquet` を切り出す
+     （Savant から取得し直さない）。statcast-data をこのリポジトリの隣に clone するか、環境変数 `STATCAST_DATA` で
+     その `data/` を指定する。`--batter 694192 chourio` で `swing_profile.py` 用の `chourio_rs2026.parquet` も作る。
+     statcast-data にはオープン戦が入っていないが、分析はレギュラーシーズン（R）とポストシーズンだけを使う。
+     Savant のリーダーボード（`fetch_savant.py`）は statcast-data に入っていないので、下の手順で取得する
+   - Savant から取得する場合：
+     - `fetch.py`：Bauers のポストシーズン全球 → `bauers_postseason_2026.*`
+     - `fetch_all_ps.py`：ポストシーズン全試合 → `all_postseason_2026.parquet`
+     - `fetch_rs_all.py`：レギュラーシーズン全試合を 1 日ずつ → `rs_daily/`（数十分かかる）
+   - `fetch_savant.py`：Savant のバットトラッキング・リーダーボード（全体とカウント別。どちらの場合も必要）
 2. 打席ログ
    - `make_log.py`、`make_log_player.py <MLBAM_ID> <出力>`：1 球 1 行の打席ログ（投手名・カウント・走者・結果）
 3. 長い打席
    - `long_pa.py`（ポストシーズン）、`long_pa_rs.py`（レギュラーシーズン、山本・スネル）、`long_pa_team.py`（球団別）
 4. スイング
-   - `swing_yamamoto.py`、`swing_snell.py`：2 つの打席のスイング（`bauers_rs2026.parquet` を取得する）
+   - `swing_yamamoto.py`、`swing_snell.py`：2 つの打席のスイング（`bauers_rs2026.parquet` がなければ取得する）
    - `by_count.py`、`by_count_len.py`、`count_table.py`：カウント別のスイングスピード・スイング長
    - `len_model.py`：コース・球速で予測したスイング長・スピードとの差
    - `swing_profile.py <MLBAM_ID> <名前>`：任意の打者で同じ分析（Chourio は 694192）
